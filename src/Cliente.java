@@ -21,20 +21,16 @@ public class Cliente{
             String palabras = "hola, girasol, mañanitas, Buenos, dias";
             buffer = palabras.getBytes();
 
-            // Paquete con los datos que enviamos al servidor
             DatagramPacket paqueteEnvio =
                     new DatagramPacket(buffer, buffer.length, direccionServidor, puertoServidor);
 
             socket.send(paqueteEnvio);
             System.out.println("Lista de palabras enviadas al servidor: " + palabras);
 
-            // Preparamos un paquete para recibir la respuesta
             DatagramPacket paqueteRespuesta = new DatagramPacket(new byte[1024], 1024);
 
-            // Esperamos la respuesta (bloqueante)
             socket.receive(paqueteRespuesta);
 
-            // Convertimos el contenido del buffer
             String respuesta = new String(paqueteRespuesta.getData()).trim();
             System.out.println("Respuesta del servidor:");
             System.out.println(respuesta);
