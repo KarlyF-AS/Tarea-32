@@ -15,13 +15,10 @@ public class Cliente{
         byte[] buffer = new byte[1024];
 
         try {
+            DatagramSocket socket = new DatagramSocket();
             InetAddress direccionServidor = InetAddress.getByName("localhost");
 
-            // El sistema asigna un puerto libre automáticamente
-            DatagramSocket socket = new DatagramSocket();
-
-            // Lista de palabras a enviar
-            String palabras = "hola,girasol,mañanitas,Buenos,dias";
+            String palabras = "hola, girasol, mañanitas, Buenos, dias";
             buffer = palabras.getBytes();
 
             // Paquete con los datos que enviamos al servidor
@@ -29,7 +26,7 @@ public class Cliente{
                     new DatagramPacket(buffer, buffer.length, direccionServidor, puertoServidor);
 
             socket.send(paqueteEnvio);
-            System.out.println("Lista de palabras enviada al servidor.");
+            System.out.println("Lista de palabras enviadas al servidor: " + palabras);
 
             // Preparamos un paquete para recibir la respuesta
             DatagramPacket paqueteRespuesta = new DatagramPacket(new byte[1024], 1024);

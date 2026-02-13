@@ -1,15 +1,53 @@
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
+import java.io.IOException;
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
+import java.net.InetAddress;
+
 public class Main {
     public static void main(String[] args) {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        System.out.printf("Hello and welcome!");
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            System.out.println("i = " + i);
+        int puerto = 6666;
+        byte[] buffer = new byte[1024];
+
+        try (DatagramSocket socket = new DatagramSocket(puerto)) {
+            System.out.println("Servidor esperando palabras en el puerto " + puerto + "...");
+
+            while (true) {
+
+                DatagramPacket peticion = new DatagramPacket(buffer, buffer.length);
+                socket.receive(peticion);
+
+
+                String mensaje = new String(peticion.getData(), 0, peticion.getLength()).trim();
+                System.out.println("Lista recibida: " + mensaje);
+
+                String[] palabras = mensaje.split(",");
+                String palabraMasLarga = "";
+
+                for (String p : palabras) {
+                    String palabraLimpia = p.trim();
+                    if (palabraLimpia.length() > palabraMasLarga.length()) {
+                        palabraMasLarga = palabraLimpia;
+                    }
+                }
+
+                // preparando respuesta
+                String respuesta = "Palabra mas larga: " + palabraMasLarga +
+                        " (Longitud: " + palabraMasLarga.length() + ")";
+                byte[] bufferRespuesta = respuesta.getBytes();
+
+                InetAddress direccionCliente = peticion.getAddress();
+                int puertoCliente = peticion.getPort();
+
+                DatagramPacket paqueteRespuesta = new DatagramPacket(
+                        bufferRespuesta, bufferRespuesta.length, direccionCliente, puertoCliente
+                );
+
+                socket.send(paqueteRespuesta);
+                System.out.println("Respuesta enviada al cliente.");
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
         }
     }
 }
